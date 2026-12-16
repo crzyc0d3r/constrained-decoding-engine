@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960" height="632" viewBox="0 0 960 632" role="img" aria-labelledby="title description">
+  <title id="title">Serial decoding adds GPU and mask times. Overlap lets sampling start once both are ready.</title>
+  <desc id="description">The model computes logits while the constraint engine builds a mask from the last accepted token. Overlap removes the shorter operation from the critical path. Sampling still waits for both inputs.</desc>
+  <defs>
+    <style>
+      svg { --bg:#f8fafc; --frame:#cbd8e6; --fg:#152d48; --sub:#3b536b; --line:#59708b; --card:#fff; --end:#152d48; --on:#fff }
+      .green {color:#00786d} .blue {color:#2a5bc0} .amber {color:#b64d18} .violet {color:#6b51b8}
+      .neutral {color:var(--line)} .ink {color:var(--end)}
+      .page {fill:var(--bg)} .outline {stroke:var(--frame);stroke-width:2}
+      .line,.glyph {fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:3}
+      .return {stroke-dasharray:7 7}
+      .box {fill:var(--card);stroke:currentColor;stroke-opacity:.48;stroke-width:1.8}
+      .well {fill:currentColor;fill-opacity:.1}
+      text {font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-weight:650;fill:var(--fg)}
+      .main,.title,.mini {letter-spacing:-.3px} .body {font-weight:400;fill:var(--sub)}
+      .tag,.mini {fill:currentColor} .ink .box {fill:var(--end);stroke:none}
+      .ink text {fill:var(--on)} .ink .well {fill:var(--on);fill-opacity:.13} .ink use {color:var(--on)}
+      @media (prefers-color-scheme:dark) {
+        svg {--bg:#101b2a; --frame:#334960; --fg:#f1f5fc; --sub:#c0cfe2; --line:#abbfd7; --card:#1a2b41; --end:#dceaff; --on:#10213a}
+        .green {color:#5ddccb} .blue {color:#94bbff} .amber {color:#ffaf7c} .violet {color:#c2affe}
+      }
+    </style>
+    <g id="chip" class="glyph"><rect x="9" y="9" width="30" height="30" rx="5"/><path d="M17 17h14v14H17ZM17 3v6m14-6v6m-14 30v6m14-6v6M3 17h6m-6 14h6m30-14h6m-6 14h6"/></g>
+    <g id="filter" class="glyph"><path d="M4 7h40L29 25v13l-10 5V25ZM12 16h24"/></g>
+  </defs>
+  <rect class="page outline" x="1" y="1" width="958" height="630" rx="24"/>
+  <text class="title" x="480" y="54" font-size="27" >Serial execution</text>
+  <text class="body" x="480" y="88" font-size="20" >The CPU waits for the model before building the next mask.</text>
+  <text class="title" x="98" y="152" font-size="21" >GPU</text>
+  <text class="title" x="98" y="222" font-size="21" >CPU</text>
+  <g class="neutral"><path class="line" d="M163 264L907 264"/><path fill="currentColor" d="M907 264l-12 -7v14Z"/></g>
+  <g class="blue"><rect x="166" y="117" width="361" height="54" rx="9" fill="currentColor" fill-opacity=".13" stroke="currentColor" stroke-width="1.6"/><text class="mini" x="346.5" y="152" font-size="21" >Compute logits</text></g>
+  <g class="green"><rect x="535" y="187" width="218" height="54" rx="9" fill="currentColor" fill-opacity=".13" stroke="currentColor" stroke-width="1.6"/><text class="mini" x="644" y="222" font-size="21" >Build mask</text></g>
+  <g class="neutral"><path class="line return" d="M757 115L757 265"/></g>
+  <g class="violet"><rect x="761" y="187" width="130" height="54" rx="9" fill="currentColor" fill-opacity=".13" stroke="currentColor" stroke-width="1.6"/><text class="mini" x="826" y="222" font-size="21" >Sample</text></g>
+  <text class="title" x="480" y="332" font-size="27" >Overlapped execution</text>
+  <text class="body" x="480" y="366" font-size="20" >The previous token already determines the mask state.</text>
+  <text class="title" x="98" y="430" font-size="21" >GPU</text>
+  <text class="title" x="98" y="500" font-size="21" >CPU</text>
+  <g class="neutral"><path class="line" d="M163 542L907 542"/><path fill="currentColor" d="M907 542l-12 -7v14Z"/></g>
+  <g class="blue"><rect x="166" y="395" width="361" height="54" rx="9" fill="currentColor" fill-opacity=".13" stroke="currentColor" stroke-width="1.6"/><text class="mini" x="346.5" y="430" font-size="21" >Compute logits</text></g>
+  <g class="green"><rect x="166" y="465" width="218" height="54" rx="9" fill="currentColor" fill-opacity=".13" stroke="currentColor" stroke-width="1.6"/><text class="mini" x="275" y="500" font-size="21" >Build mask</text></g>
+  <g class="neutral"><path class="line return" d="M531 393L531 543"/></g>
+  <g class="violet"><rect x="535" y="465" width="130" height="54" rx="9" fill="currentColor" fill-opacity=".13" stroke="currentColor" stroke-width="1.6"/><text class="mini" x="600" y="500" font-size="21" >Sample</text></g>
+  <g class="amber"><path class="line return" d="M675 490L888 490"/></g>
+  <text class="body" x="783" y="471" font-size="19" >Time saved</text>
+  <text class="body" x="480" y="595" font-size="20" >Sampling always waits for both the logits and the mask.</text>
+</svg>
