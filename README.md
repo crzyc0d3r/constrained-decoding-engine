@@ -5,7 +5,7 @@ the technique an inference server uses to make a language model's output
 follow a JSON schema *while the tokens are being sampled*, rather than
 validating (and retrying) after the fact.
 
-Everything runs in well under a second with no GPU and no API key. The
+The demos run locally without a GPU or an API key. The
 language model is a tiny bigram model over a learned BPE vocabulary; the
 constraint engine, however, is built the way production engines such as
 [XGrammar](https://github.com/mlc-ai/xgrammar),
@@ -61,33 +61,11 @@ the whole subtree, so a 240-token vocabulary costs tens to a few hundred node
 visits per mask rather than a per-token re-scan. End-of-sequence is legal
 only when the grammar is in a complete state.
 
-```mermaid
-flowchart LR
-    subgraph req["per request"]
-        P["prefix<br/>{&quot;status&quot;:&quot;"] --> M["Matcher<br/>state = (ObjectFrame field=0 value,<br/>LiteralFrame [&quot;open&quot;,&quot;closed&quot;] @1)"]
-        M -->|next_mask| K["mask over vocab<br/>8 / 240 tokens legal"]
-        K --> S["logits + mask → softmax → sample"]
-        S -->|accept token| M
-    end
-    subgraph shared["shared per schema"]
-        C["CompiledGrammar<br/>schema → frames<br/>vocab trie<br/>mask cache: state → mask"]
-    end
-    M -. "mask_for(state)" .-> C
-    L["BigramLM<br/>(stands in for the GPU)"] --> S
-```
+![A schema matcher builds a vocabulary mask for each prefix and advances after the model samples a legal token.](docs/token-mask.svg)
 
 ### 3. What is shared and what is not
 
-```mermaid
-flowchart TB
-    GC["GrammarCompiler<br/>LRU: canonical schema → CompiledGrammar"]
-    GC --> G1["CompiledGrammar A<br/>(trie, mask cache, stats)"]
-    GC --> G2["CompiledGrammar B"]
-    G1 --> M1["Matcher — request 1<br/>prefix {&quot;status&quot;:&quot;open"]
-    G1 --> M2["Matcher — request 2<br/>prefix {&quot;status&quot;:&quot;closed&quot;"]
-    G1 --> M3["Matcher — request 3<br/>same prefix as 2 → mask is a cache hit"]
-    G2 --> M4["Matcher — request 4"]
-```
+![Compiled grammars share a vocabulary trie and mask cache while each request owns its matcher state.](docs/grammar-sharing.svg)
 
 Two requests on the same schema share the compiled grammar and the mask
 cache. Each still needs its own matcher, because its generated prefix -- and
@@ -99,29 +77,16 @@ spaces), which is the "preparation" cost an unseen schema incurs.
 
 ### 4. Latency: serial vs overlapped mask generation
 
-```mermaid
-sequenceDiagram
-    participant CPU as CPU (constraint engine)
-    participant GPU as GPU (model forward)
-    Note over CPU,GPU: serial
-    GPU->>GPU: logits for step t
-    GPU->>CPU: logits ready
-    CPU->>CPU: build mask for state t
-    CPU->>CPU: sample
-    Note over CPU,GPU: overlapped
-    par
-        GPU->>GPU: logits for step t
-    and
-        CPU->>CPU: build mask for state t (state known once token t-1 accepted)
-    end
-    CPU->>CPU: sample (waits for both)
-```
+![Serial decoding adds GPU and mask times. Overlap lets sampling start once both are ready.](docs/decode-timing.svg)
 
-The load test times the CPU half for real (this engine's actual mask and
-compile work) and models the GPU half as a fixed per-token cost. It reports
-time-to-first-token (which absorbs grammar preparation on unseen schemas)
-separately from time-per-output-token (which shows the per-step mask cost
-and how much of it overlap hides):
+The load test measures CPU mask and compilation time and models the GPU
+forward pass as a fixed cost. For a step with mask time $`m`$ and GPU time
+$`g`$, serial latency is $`g + m`$ and overlapped latency is $`\max(g,m)`$.
+The model excludes sampling time. Time to first token (TTFT) includes
+grammar preparation. Time per output token (TPOT) averages subsequent steps.
+
+The sample below uses `python cli.py loadtest --requests 8`. CPU timings
+vary by machine.
 
 ```
 scenario           reqs c-hit    prep ms   TTFT ms   TPOT ms  m-cmp  m-hit  mask ms
@@ -205,7 +170,7 @@ Temperature scaling preserves exactly zero probability for forbidden tokens.
 
 ```bash
 pip install -r requirements.txt
-python cli.py all                       # every demo, ~1 s
+python cli.py all                       # every demo
 python cli.py demo                      # regular vs constrained on {"status": open|closed}
 python cli.py trace                     # per-step grammar state, mask size, top tokens
 python cli.py cache                     # one compiled grammar, several matchers
