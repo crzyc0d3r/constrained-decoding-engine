@@ -3,22 +3,26 @@
   <desc id="description">The model computes logits while the constraint engine builds a mask from the last accepted token. Overlap removes the shorter operation from the critical path. Sampling still waits for both inputs.</desc>
   <defs>
     <style>
-      svg { --bg:#f8fafc; --frame:#cbd8e6; --fg:#152d48; --sub:#3b536b; --line:#59708b; --card:#fff; --end:#152d48; --on:#fff }
-      .green {color:#00786d} .blue {color:#2a5bc0} .amber {color:#b64d18} .violet {color:#6b51b8}
-      .neutral {color:var(--line)} .ink {color:var(--end)}
-      .page {fill:var(--bg)} .outline {stroke:var(--frame);stroke-width:2}
-      .line,.glyph {fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:3}
-      .return {stroke-dasharray:7 7}
-      .box {fill:var(--card);stroke:currentColor;stroke-opacity:.48;stroke-width:1.8}
-      .well {fill:currentColor;fill-opacity:.1}
-      text {font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-weight:650;fill:var(--fg)}
-      .main,.title,.mini {letter-spacing:-.3px} .body {font-weight:400;fill:var(--sub)}
-      .tag,.mini {fill:currentColor} .ink .box {fill:var(--end);stroke:none}
-      .ink text {fill:var(--on)} .ink .well {fill:var(--on);fill-opacity:.13} .ink use {color:var(--on)}
-      @media (prefers-color-scheme:dark) {
-        svg {--bg:#101b2a; --frame:#334960; --fg:#f1f5fc; --sub:#c0cfe2; --line:#abbfd7; --card:#1a2b41; --end:#dceaff; --on:#10213a}
-        .green {color:#5ddccb} .blue {color:#94bbff} .amber {color:#ffaf7c} .violet {color:#c2affe}
-      }
+    text { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; text-anchor: middle; fill: #f1f5fc; font-weight: 700; letter-spacing: -.3px; }
+    .hero { fill: currentColor; font-weight: 700; letter-spacing: -.6px; }
+    .detail { fill: #c0cfe2; font-weight: 400; letter-spacing: 0; }
+    .inverse { fill: #10213a; }
+    .label { fill: currentColor; font-weight: 600; letter-spacing: 0; }
+    .line,.glyph { fill: none; stroke: currentColor; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+    .return { stroke-dasharray: 8 8; }
+
+    .blue {color:#8eb5ff} .green {color:#57e0cb} .violet {color:#8eb5ff} .neutral,.gray {color:#c1d4ea}
+    .amber,.red {color:#ffad79} .ink {color:#10213a}
+    .ink .box,.ink .node {fill:#dae8fa;stroke:none} .ink text {fill:#10213a}
+    .green .box,.green .node {fill:#103633;stroke:#347d74} .blue .box,.blue .node {fill:#192e50;stroke:#466a9d}
+    .page {fill:#101b2a} .outline {stroke:#304157;stroke-width:2}
+    .panel {fill:#203249;stroke:#849db9;stroke-width:1.5}
+    .edge {stroke:currentColor;stroke-width:3;stroke-linecap:round;fill:none}
+    .dash {stroke-dasharray:8 8} .arrow {fill:currentColor}
+    .tag,.mini,.badge {fill:currentColor;font-weight:600}
+    .body {fill:#c0cfe2;font-weight:400}
+    .node,.box {fill:#203249;stroke:currentColor;stroke-width:1.5}
+    .pill {fill:#152538;stroke:#304157}
     </style>
     <g id="chip" class="glyph"><rect x="9" y="9" width="30" height="30" rx="5"/><path d="M17 17h14v14H17ZM17 3v6m14-6v6m-14 30v6m14-6v6M3 17h6m-6 14h6m30-14h6m-6 14h6"/></g>
     <g id="filter" class="glyph"><path d="M4 7h40L29 25v13l-10 5V25ZM12 16h24"/></g>
